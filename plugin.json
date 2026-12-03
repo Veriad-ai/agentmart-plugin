@@ -23,7 +23,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Agentmart",
-        "shortDescription": "Discover and build Agentmart AI agents via MCP.",
+        "shortDescription": "Discover & build AI agents",
         "longDescription": "Search the Agentmart marketplace for ready-to-run AI agents and build, configure, and publish your own Agentmart agents directly from ChatGPT or Codex with zero Agentmart Builder credit usage.",
         "developerName": "Agentmart",
         "category": "Developer Tools",
@@ -31,7 +31,10 @@
           "Read",
           "Write"
         ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png",
         "websiteURL": "https://agentmart.to",
+        "supportURL": "https://agentmart.to/support",
         "privacyPolicyURL": "https://agentmart.to/privacy",
         "termsOfServiceURL": "https://agentmart.to/terms",
         "defaultPrompt": [
