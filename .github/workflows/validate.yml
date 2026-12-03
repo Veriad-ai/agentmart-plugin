@@ -1,0 +1,78 @@
+name: Validate Plugin
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifests and skills
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+
+          # 1. Validate JSON manifests
+          claude_manifest = json.loads((root / ".claude-plugin/plugin.json").read_text())
+          claude_mcp = json.loads((root / ".mcp.json").read_text())
+          portable_manifest = json.loads((root / "plugin.json").read_text())
+          portable_mcp = json.loads((root / "mcp.json").read_text())
+
+          assert re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?", claude_manifest["name"]), "Invalid Claude plugin name"
+          assert claude_manifest["name"] == portable_manifest["name"], "Plugin names must match"
+          assert claude_manifest["version"] == portable_manifest["version"], "Plugin versions must match"
+
+          # 2. Validate MCP configs
+          assert claude_mcp["mcpServers"]["agentmart"]["type"] == "http"
+          assert claude_mcp["mcpServers"]["agentmart"]["url"].startswith("https://")
+          assert portable_mcp["$schema"] == "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+          assert portable_mcp["mcpServers"]["agentmart"]["type"] == "streamable-http"
+          assert portable_mcp["mcpServers"]["agentmart"]["url"].startswith("https://")
+          assert claude_mcp["mcpServers"]["agentmart"]["url"] == portable_mcp["mcpServers"]["agentmart"]["url"]
+
+          # 3. Validate OpenAI/Codex interface limits and assets
+          iface = portable_manifest["extensions"]["com.openai"]["interface"]
+          assert 1 <= len(iface["displayName"]) <= 30, "displayName must be 1-30 chars"
+          assert 1 <= len(iface["shortDescription"]) <= 30, "shortDescription must be 1-30 chars"
+          for url_key in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"):
+              assert iface[url_key].startswith("https://"), f"{url_key} must be https://"
+          for asset_key in ("logo", "composerIcon"):
+              asset_path = root / iface[asset_key].lstrip("./")
+              assert asset_path.is_file(), f"Missing {asset_key}: {asset_path}"
+
+          # 4. Validate skills
+          skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir())
+          assert skill_dirs, "At least one skill is required"
+          for skill_dir in skill_dirs:
+              skill_md = skill_dir / "SKILL.md"
+              assert skill_md.is_file(), f"Missing {skill_md}"
+              text = skill_md.read_text()
+              assert text.startswith("---\n"), f"{skill_md} missing YAML frontmatter"
+              fm = text.split("---\n", 2)[1]
+              name_match = re.search(r"^name:\s*(.+)$", fm, re.MULTILINE)
+              desc_match = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
+              assert name_match and name_match.group(1).strip() == skill_dir.name, f"{skill_md} name must match directory"
+              assert desc_match and desc_match.group(1).strip(), f"{skill_md} missing description"
+
+          # 5. Marketplace docs
+          assert (root / "README.md").is_file(), "Missing README.md"
+          assert (root / "LICENSE").is_file(), "Missing LICENSE"
+          print("All plugin manifests, assets, and skills are valid.")
+          PY
