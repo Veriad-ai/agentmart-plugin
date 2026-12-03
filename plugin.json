@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentmart",
+  "version": "1.0.0",
+  "description": "Discover Agentmart AI agents and build, edit, and publish your own agents directly over MCP with zero Builder credit usage.",
+  "author": {
+    "name": "Agentmart",
+    "email": "support@agentmart.to",
+    "url": "https://agentmart.to"
+  },
+  "homepage": "https://agentmart.to",
+  "repository": "https://github.com/Veriad-ai/agentmart-plugin",
+  "license": "MIT",
+  "keywords": [
+    "agentmart",
+    "agents",
+    "ai-agents",
+    "agent-builder",
+    "marketplace",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agentmart",
+        "shortDescription": "Discover and build Agentmart AI agents via MCP.",
+        "longDescription": "Search the Agentmart marketplace for ready-to-run AI agents and build, configure, and publish your own Agentmart agents directly from ChatGPT or Codex with zero Agentmart Builder credit usage.",
+        "developerName": "Agentmart",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://agentmart.to",
+        "privacyPolicyURL": "https://agentmart.to/privacy",
+        "termsOfServiceURL": "https://agentmart.to/terms",
+        "defaultPrompt": [
+          "Search Agentmart for an agent that helps with lead generation",
+          "Create a new Agentmart agent to triage my weekly customer feedback",
+          "List my Agentmart agents and inspect the latest one"
+        ]
+      }
+    }
+  }
+}
