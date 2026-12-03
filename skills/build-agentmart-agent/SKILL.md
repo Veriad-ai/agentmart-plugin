@@ -43,4 +43,4 @@ Always pull the live platform guides first so model IDs, abilities, and rules ar
 
 ## After editing
 
-Return the agent's Builder URL (`https://agentmart.to/build-an-agent/<agentId>`) so the user can test it interactively in the Agentmart preview, along with a short summary of what changed.
+Return the agent's Builder URL (`https://agentmart.to/agents/<agentId>/builder`) so the user can test it interactively in the Agentmart preview, along with a short summary of what changed.
